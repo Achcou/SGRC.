@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Page d'accueil</title>
+</head>
+<body>
+  <h2>Bienvenue, <span id="nomUtilisateur"></span></h2>
+
+  <ul>
+    <li><a href="reclamation.html">Soumettre une réclamation</a></li>
+    <li><a href="modifier.html">Modifier une réclamation</a></li>
+    <li><a href="historique.html">Voir mes réclamations</a></li>
+    <li><a href="etat.html">Suivre une réclamation</a></li>
+    <li><button onclick="logout()">Se déconnecter</button></li>
+  </ul>
+
+  <script>
+    const nom = localStorage.getItem("utilisateurNom");
+    const id = localStorage.getItem("utilisateurId");
+
+    if (!id) {
+      alert("Veuillez vous connecter.");
+      window.location.href = "login.html";
+    } else {
+      document.getElementById("nomUtilisateur").textContent = nom;
+    }
+
+    function logout() {
+      localStorage.clear();
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

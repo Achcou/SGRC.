@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Soumettre une Réclamation</title>
+</head>
+<body>
+  <h2>Formulaire de Réclamation</h2>
+
+  <form id="reclamationForm">
+    <label for="titre">Titre :</label><br>
+    <input type="text" id="titre" name="titre" required><br><br>
+
+    <label for="description">Description :</label><br>
+    <textarea id="description" name="description" required></textarea><br><br>
+
+    <button type="submit">Envoyer</button>
+  </form>
+
+  <p id="resultat"></p>
+
+  <script>
+    const form = document.getElementById('reclamationForm');
+    const resultat = document.getElementById('resultat');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const utilisateurId = localStorage.getItem("utilisateurId");
+if (!utilisateurId) {
+  alert("Vous devez être connecté !");
+  window.location.href = "login.html";
+  return;
+}
+
+const data = {
+  titre: form.titre.value,
+  description: form.description.value,
+  utilisateur: {
+    id: parseInt(utilisateurId)
+  }
+};
+
+
+      fetch('http://localhost:8080/api/reclamations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(json => {
+        resultat.innerText = "Réclamation envoyée avec succès ! ID : " + json.id;
+      })
+      .catch(err => {
+        resultat.innerText = "Erreur lors de l'envoi.";
+        console.error(err);
+      });
+    });
+  </script>
+</body>
+</html>

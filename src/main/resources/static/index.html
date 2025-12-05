@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Bienvenue sur SGRC</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #eef2f3, #f9f9f9);
+      overflow-x: hidden;
+    }
+    header {
+      background-color: #003366;
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: slideInDown 1s ease;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    header .actions button {
+      margin-left: 10px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s ease;
+    }
+    .login {
+      background-color: white;
+      color: #003366;
+    }
+    .login:hover {
+      background-color: #cce0ff;
+    }
+    .register {
+      background-color: #ff6600;
+      color: white;
+    }
+    .register:hover {
+      background-color: #e65c00;
+    }
+
+    main {
+      padding: 50px 30px;
+      text-align: center;
+      animation: fadeIn 1.5s ease;
+    }
+
+    .features {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+
+    .feature {
+      width: 250px;
+      background-color: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s ease;
+    }
+
+    .feature.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .feature:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .feature h3 {
+      color: #003366;
+    }
+
+    @keyframes slideInDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>SGRC – Système de Gestion des Réclamations Clients</h1>
+    <div class="actions">
+      <button class="login" onclick="window.location.href='login.html'">Se connecter</button>
+      <button class="register" onclick="window.location.href='register.html'">Créer un compte</button>
+    </div>
+  </header>
+
+  <main>
+    <h2>Bienvenue sur votre plateforme de gestion des réclamations</h2>
+    <p>
+      SGRC vous permet de soumettre, suivre, modifier ou supprimer vos réclamations
+      en toute simplicité et transparence.
+    </p>
+
+    <div class="features" id="features">
+      <div class="feature"><h3>Soumission rapide</h3><p>Envoyez votre réclamation en quelques clics, sans vous déplacer.</p></div>
+      <div class="feature"><h3>Suivi en temps réel</h3><p>Consultez à tout moment l’état d’avancement de vos demandes.</p></div>
+      <div class="feature"><h3>Historique complet</h3><p>Gardez un historique de toutes vos interactions avec le service client.</p></div>
+      <div class="feature"><h3>Évaluation du service</h3><p>Donnez votre avis après traitement pour améliorer la qualité.</p></div>
+    </div>
+  </main>
+
+  <script>
+    // Animation d'apparition progressive des features
+    const features = document.querySelectorAll(".feature");
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.2 });
+
+    features.forEach(feature => {
+      observer.observe(feature);
+    });
+  </script>
+
+</body>
+</html>

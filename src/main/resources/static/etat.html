@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Suivi des Réclamations</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: sans-serif; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+    }
+    th.sortable:hover {
+      background-color: #eee;
+    }
+    input[type="text"], select {
+      margin-bottom: 10px;
+      padding: 5px;
+    }
+    #details {
+      margin-top: 20px;
+      border: 1px solid #aaa;
+      padding: 10px;
+      display: none;
+    }
+    .pagination {
+      margin-top: 10px;
+    }
+    .pagination button {
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Suivi de l'État de Mes Réclamations</h2>
+  <p id="nomUtilisateur"></p>
+
+  <input type="text" id="recherche" placeholder="Rechercher par ID ou Titre">
+  <select id="pageSize">
+    <option value="5" selected>5 par page</option>
+    <option value="10">10 par page</option>
+    <option value="25">25 par page</option>
+  </select>
+  <button onclick="exporterPDF()">Exporter PDF</button>
+
+  <table id="etatTable">
+    <thead>
+      <tr>
+        <th class="sortable" data-key="id">ID</th>
+        <th class="sortable" data-key="titre">Titre</th>
+        <th class="sortable" data-key="statut">Statut</th>
+        <th class="sortable" data-key="dateSoumission">Date</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="pagination" id="pagination"></div>
+
+  <div id="details">
+    <h3>Détails de la Réclamation</h3>
+    <p><strong>ID :</strong> <span id="detailId"></span></p>
+    <p><strong>Titre :</strong> <span id="detailTitre"></span></p>
+    <p><strong>Description :</strong> <span id="detailDescription"></span></p>
+    <p><strong>Statut :</strong> <span id="detailStatut"></span></p>
+    <p><strong>Date :</strong> <span id="detailDate"></span></p>
+    <button onclick="modifierReclamation()">Modifier</button>
+    <button onclick="supprimerReclamation()">Supprimer</button>
+  </div>
+
+  <script>
+    const utilisateurId = localStorage.getItem("utilisateurId");
+    const utilisateurNom = localStorage.getItem("utilisateurNom");
+    if (!utilisateurId) {
+      alert("Veuillez vous connecter.");
+      window.location.href = "login.html";
+    }
+    document.getElementById("nomUtilisateur").textContent = "Connecté en tant que : " + utilisateurNom;
+
+    let toutes = [], visibles = [], pageActuelle = 1, taillePage = 5, ordreCroissant = {};
+    let reclamationActive = null;
+
+    fetch("http://localhost:8080/api/reclamations")
+      .then(res => res.json())
+      .then(data => {
+        toutes = data.filter(r => r.utilisateur && r.utilisateur.id == utilisateurId);
+        visibles = [...toutes];
+        afficherTable();
+      });
+
+    document.getElementById("pageSize").addEventListener("change", e => {
+      taillePage = parseInt(e.target.value);
+      pageActuelle = 1;
+      afficherTable();
+    });
+
+    document.getElementById("recherche").addEventListener("input", function () {
+      const q = this.value.toLowerCase();
+      visibles = toutes.filter(r =>
+        r.titre.toLowerCase().includes(q) || String(r.id).includes(q)
+      );
+      pageActuelle = 1;
+      afficherTable();
+    });
+
+    document.querySelectorAll("th.sortable").forEach(th => {
+      th.addEventListener("click", function () {
+        const key = this.dataset.key;
+        ordreCroissant[key] = !ordreCroissant[key];
+        visibles.sort((a, b) => {
+          let valA = a[key], valB = b[key];
+          if (key === "dateSoumission") {
+            valA = new Date(valA);
+            valB = new Date(valB);
+          }
+          return ordreCroissant[key] ? (valA > valB ? 1 : -1) : (valA < valB ? 1 : -1);
+        });
+        afficherTable();
+      });
+    });
+
+    function afficherTable() {
+      const tbody = document.querySelector("#etatTable tbody");
+      tbody.innerHTML = "";
+      const debut = (pageActuelle - 1) * taillePage;
+      const page = visibles.slice(debut, debut + taillePage);
+      if (page.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='4'>Aucune réclamation trouvée.</td></tr>";
+        return;
+      }
+      page.forEach(r => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${r.id}</td>
+          <td>${r.titre}</td>
+          <td>${r.statut}</td>
+          <td>${r.dateSoumission}</td>`;
+        row.addEventListener("click", () => afficherDetails(r));
+        tbody.appendChild(row);
+      });
+      afficherPagination();
+    }
+
+    function afficherPagination() {
+      const total = Math.ceil(visibles.length / taillePage);
+      const div = document.getElementById("pagination");
+      div.innerHTML = "";
+      for (let i = 1; i <= total; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+        if (i === pageActuelle) btn.disabled = true;
+        btn.addEventListener("click", () => {
+          pageActuelle = i;
+          afficherTable();
+        });
+        div.appendChild(btn);
+      }
+    }
+
+    function afficherDetails(r) {
+      reclamationActive = r;
+      document.getElementById("details").style.display = "block";
+      document.getElementById("detailId").textContent = r.id;
+      document.getElementById("detailTitre").textContent = r.titre;
+      document.getElementById("detailDescription").textContent = r.description;
+      document.getElementById("detailStatut").textContent = r.statut;
+      document.getElementById("detailDate").textContent = r.dateSoumission;
+    }
+
+    function modifierReclamation() {
+      const nvTitre = prompt("Nouveau titre :", reclamationActive.titre);
+      const nvDesc = prompt("Nouvelle description :", reclamationActive.description);
+      if (!nvTitre || !nvDesc) return;
+      const body = {
+        titre: nvTitre,
+        description: nvDesc,
+        statut: reclamationActive.statut,
+        utilisateur: { id: utilisateurId }
+      };
+      fetch(`http://localhost:8080/api/reclamations/${reclamationActive.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).then(() => location.reload());
+    }
+
+    function supprimerReclamation() {
+      if (!confirm("Confirmer la suppression ?")) return;
+      fetch(`http://localhost:8080/api/reclamations/${reclamationActive.id}`, {
+        method: "DELETE"
+      }).then(() => location.reload());
+    }
+
+    async function exporterPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(12);
+      doc.text("Mes Réclamations", 10, 10);
+      let y = 20;
+      const page = visibles.slice((pageActuelle - 1) * taillePage, pageActuelle * taillePage);
+      page.forEach(r => {
+        doc.text(`ID: ${r.id} | ${r.titre} | ${r.statut} | ${r.dateSoumission}`, 10, y);
+        y += 8;
+        if (y > 270) { doc.addPage(); y = 20; }
+      });
+      doc.save("reclamations.pdf");
+    }
+  </script>
+</body>
+</html>

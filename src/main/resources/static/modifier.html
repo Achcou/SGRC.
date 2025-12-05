@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Modifier une Réclamation</title>
+</head>
+<body>
+  <h2>Modifier une Réclamation</h2>
+
+  <form id="modifierForm">
+    <label for="reclamationId">ID de la réclamation :</label><br>
+    <input type="number" id="reclamationId" required><br><br>
+
+    <label for="titre">Nouveau titre :</label><br>
+    <input type="text" id="titre" required><br><br>
+
+    <label for="description">Nouvelle description :</label><br>
+    <textarea id="description" required></textarea><br><br>
+
+    <button type="submit">Modifier</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    const utilisateurId = localStorage.getItem("utilisateurId");
+    if (!utilisateurId) {
+      alert("Veuillez vous connecter.");
+      window.location.href = "login.html";
+    }
+
+    const form = document.getElementById("modifierForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const id = document.getElementById("reclamationId").value;
+
+      fetch("http://localhost:8080/api/reclamations/" + id)
+        .then(res => res.json())
+        .then(reclamation => {
+          if (reclamation.utilisateur.id != utilisateurId) {
+            message.innerText = "Vous ne pouvez modifier que vos propres réclamations.";
+            return;
+          }
+
+          const data = {
+            titre: document.getElementById("titre").value,
+            description: document.getElementById("description").value,
+            statut: reclamation.statut,
+            utilisateur: { id: utilisateurId }
+          };
+
+          return fetch("http://localhost:8080/api/reclamations/" + id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+          });
+        })
+        .then(res => {
+          if (res && res.ok) {
+            message.innerText = "Réclamation modifiée avec succès.";
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          message.innerText = "Erreur lors de la modification.";
+        });
+    });
+  </script>
+</body>
+</html>

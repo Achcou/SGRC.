@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mes Réclamations</title>
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <h2>Mes Réclamations</h2>
+  <p id="nomUtilisateur"></p>
+
+  <table id="reclamationsTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Titre</th>
+        <th>Description</th>
+        <th>Statut</th>
+        <th>Date de Soumission</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const utilisateurId = localStorage.getItem("utilisateurId");
+    const utilisateurNom = localStorage.getItem("utilisateurNom");
+
+    if (!utilisateurId) {
+      alert("Veuillez vous connecter.");
+      window.location.href = "login.html";
+    }
+
+    document.getElementById("nomUtilisateur").innerText = "Connecté en tant que : " + utilisateurNom;
+
+    fetch("http://localhost:8080/api/reclamations")
+      .then(response => response.json())
+      .then(data => {
+        const tableBody = document.querySelector("#reclamationsTable tbody");
+        const mesReclamations = data.filter(r => r.utilisateur && r.utilisateur.id == utilisateurId);
+
+        if (mesReclamations.length === 0) {
+          const row = document.createElement("tr");
+          row.innerHTML = "<td colspan='5'>Aucune réclamation trouvée.</td>";
+          tableBody.appendChild(row);
+          return;
+        }
+
+        mesReclamations.forEach(r => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${r.id}</td>
+            <td>${r.titre}</td>
+            <td>${r.description}</td>
+            <td>${r.statut}</td>
+            <td>${r.dateSoumission}</td>
+          `;
+          tableBody.appendChild(row);
+        });
+      })
+      .catch(error => {
+        console.error("Erreur :", error);
+      });
+  </script>
+</body>
+</html>

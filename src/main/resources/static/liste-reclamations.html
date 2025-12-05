@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des Réclamations</title>
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <h2>Liste des Réclamations</h2>
+
+  <table id="reclamationsTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Titre</th>
+        <th>Description</th>
+        <th>Statut</th>
+        <th>Date</th>
+        <th>Utilisateur ID</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    fetch("http://localhost:8080/api/reclamations")
+      .then(response => response.json())
+      .then(data => {
+        const tableBody = document.querySelector("#reclamationsTable tbody");
+        data.forEach(r => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${r.id}</td>
+            <td>${r.titre}</td>
+            <td>${r.description}</td>
+            <td>${r.statut}</td>
+            <td>${r.dateSoumission}</td>
+            <td>${r.utilisateur ? r.utilisateur.id : '-'}</td>
+          `;
+          tableBody.appendChild(row);
+        });
+      })
+      .catch(error => {
+        console.error("Erreur lors de la récupération :", error);
+      });
+  </script>
+</body>
+</html>

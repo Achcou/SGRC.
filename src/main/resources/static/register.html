@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Créer un compte</title>
+</head>
+<body>
+  <h2>Inscription</h2>
+
+  <form id="registerForm">
+    <label for="nom">Nom :</label><br>
+    <input type="text" id="nom" name="nom" required><br><br>
+
+    <label for="email">Email :</label><br>
+    <input type="email" id="email" name="email" required><br><br>
+
+    <label for="motDePasse">Mot de passe :</label><br>
+    <input type="password" id="motDePasse" name="motDePasse" required><br><br>
+
+    <button type="submit">Créer mon compte</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    const form = document.getElementById("registerForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const data = {
+        nom: form.nom.value,
+        email: form.email.value,
+        motDePasse: form.motDePasse.value,
+        role: "CLIENT"
+      };
+
+      fetch("http://localhost:8080/api/utilisateurs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+      })
+      .then(res => {
+        if (!res.ok) {
+          throw new Error("Erreur lors de la création");
+        }
+        return res.json();
+      })
+      .then(utilisateur => {
+        // On stocke l'utilisateur pour le connecter automatiquement
+        localStorage.setItem("utilisateurId", utilisateur.id);
+        localStorage.setItem("utilisateurNom", utilisateur.nom);
+        window.location.href = "accueil.html";
+      })
+      .catch(err => {
+        console.error(err);
+        message.innerText = "Erreur : email déjà utilisé ou problème serveur.";
+      });
+    });
+  </script>
+</body>
+</html>

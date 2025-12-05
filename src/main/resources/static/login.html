@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion</title>
+</head>
+<body>
+  <h2>Connexion</h2>
+
+  <form id="loginForm">
+    <label for="email">Email :</label><br>
+    <input type="email" id="email" name="email" required><br><br>
+
+    <label for="motDePasse">Mot de passe :</label><br>
+    <input type="password" id="motDePasse" name="motDePasse" required><br><br>
+
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const email = form.email.value;
+      const motDePasse = form.motDePasse.value;
+
+      // On vérifie dans la base si l'utilisateur existe
+      fetch("http://localhost:8080/api/utilisateurs")
+        .then(res => res.json())
+        .then(users => {
+          const utilisateur = users.find(u => u.email === email && u.motDePasse === motDePasse);
+
+          if (utilisateur) {
+            localStorage.setItem("utilisateurId", utilisateur.id);
+            localStorage.setItem("utilisateurNom", utilisateur.nom);
+            message.innerText = "Connexion réussie.";
+            setTimeout(() => {
+              window.location.href = "accueil.html"; // redirection vers la page principale
+            }, 1000);
+          } else {
+            message.innerText = "Email ou mot de passe incorrect.";
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          message.innerText = "Erreur de connexion.";
+        });
+    });
+  </script>
+</body>
+</html>
